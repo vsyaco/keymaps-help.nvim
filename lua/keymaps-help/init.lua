@@ -43,8 +43,11 @@ local function parse_keymaps(readme_path)
                 table.insert(sections, current_section)
             elseif current_section then
                 -- Parse table rows (skip header and separator lines)
-                local key, action, mode = line:match('^|%s*`([^`]+)`%s*|%s*(.-)%s*|%s*(%S+)%s*|$')
-                if key and action and mode then
+                -- Match any content between | | | including multiple keys like `<` / `>`
+                local key, action, mode = line:match('^|%s*(.-)%s*|%s*(.-)%s*|%s*(%S+)%s*|$')
+                if key and action and mode and not key:match('^%-+$') then
+                    -- Remove backticks from key if present
+                    key = key:gsub('`', '')
                     table.insert(current_section.rows, { key = key, action = vim.trim(action), mode = mode })
                 end
             end
